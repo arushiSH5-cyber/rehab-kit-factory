@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export default function GlassHero({ height = 520 }: { height?: number }) {
+export default function GlassHero({ height = 520 }: { height?: number | string }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function GlassHero({ height = 520 }: { height?: number }) {
       envMapIntensity: 1.6,
       specularIntensity: 1,
       attenuationColor: new THREE.Color("#bcd3ff"),
-      attenuationDistance: 2.6,
+      attenuationDistance: 1.7,
     });
 
     const group = new THREE.Group();

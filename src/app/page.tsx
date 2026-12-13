@@ -22,6 +22,12 @@ export default function Home() {
   const [draft, setDraft] = useState<Kit | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  // Deep link: /?kit=123 opens that kit (handy for judges and the demo video).
+  useEffect(() => {
+    const k = new URLSearchParams(location.search).get("kit");
+    if (k) setKitId(k);
+  }, []);
   const [local, setLocal] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
   const factoryRef = useRef<HTMLDivElement>(null);
@@ -115,7 +121,7 @@ export default function Home() {
           <span style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-.03em" }}>Rehab Kit Factory</span>
         </div>
         <div className="clay" style={{ display: "flex", gap: 2, padding: 4, borderRadius: 999 }}>
-          {[["#start", "Make a kit"], ["#how", "Factory"], ["#review", "Review"]].map(([h, t]) => (
+          {[["#start", "Make a kit"], ["#how", "Factory"], ["#review", "Review"], ["/deck", "Deck"]].map(([h, t]) => (
             <a key={h} href={h} style={{ padding: "7px 14px", fontSize: 13, textDecoration: "none", borderRadius: 999, color: "var(--ink-2)" }}>{t}</a>
           ))}
         </div>
@@ -139,6 +145,7 @@ export default function Home() {
           <div style={{ display: "flex", gap: 10, marginTop: 30, flexWrap: "wrap" }}>
             <a className="btn ink" href="#start">Make a kit <Icon name="arrow" size={16} /></a>
             <a className="btn" href="#how">See the factory</a>
+              <a className="btn" href="/deck">Pitch deck</a>
           </div>
         </div>
         <div style={{ position: "relative" }}>
