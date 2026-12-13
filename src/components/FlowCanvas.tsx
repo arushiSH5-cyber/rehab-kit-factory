@@ -237,7 +237,7 @@ function Inspector({ id, kit, onClose, onApprove, busy, qr }: { id: string; kit:
             <div key={e.id} style={{ padding: 10, borderRadius: 12, background: "rgba(255,255,255,.6)" }}>
               <b style={{ fontWeight: 600 }}>{e.plainName}</b> <span className="muted">· {e.dose}</span>
               <ol style={{ margin: "6px 0 0", paddingLeft: 18, color: "var(--ink-2)" }}>{e.steps.map((s: string) => <li key={s}>{s}</li>)}</ol>
-              {e.local && <div className="muted" style={{ marginTop: 6 }}>🌐 {e.local.plainName}: {e.local.steps.join(" ")}</div>}
+              {e.local && <div className="muted" style={{ marginTop: 6, display: "flex", gap: 6 }}><Icon name="globe" size={14} /> {e.local.plainName}: {e.local.steps.join(" ")}</div>}
             </div>
           ))}
           {id === "illustrate" && (

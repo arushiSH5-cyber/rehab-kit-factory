@@ -234,7 +234,7 @@ export default function Home() {
             </div>
           </div>
         )}
-        {err && <div className="chip" style={{ marginTop: 14, color: "var(--red)" }}>⚠ {err}</div>}
+        {err && <div className="chip" style={{ marginTop: 14, color: "var(--red)" }}>{err}</div>}
       </section>
 
       {/* ---------------- Factory ---------------- */}

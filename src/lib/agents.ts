@@ -4,6 +4,7 @@ import { libraryPlan } from "./library";
 import { droidObject, gatewayObject, hasGateway, illustrate, plannerEngine, type Engine } from "./llm";
 import { LANGS, Plan, type Art, type Prescription } from "./types";
 import { getBoard } from "./board";
+import { exerciseDrawing } from "./drawings";
 import type { Design } from "./store";
 
 // ---------------- Planner ----------------
@@ -55,33 +56,7 @@ export function patchPlan(plan: Plan, rx: Prescription): Plan {
 // ---------------- Illustrator ----------------
 
 const STYLE =
-  "Soft 3D clay illustration, cute and friendly, pastel colors, rounded shapes, plain light background, gentle studio lighting, no text, no numbers, no logos.";
-
-const PALETTE = ["#F7C8C8", "#C9E4DE", "#FCE1A8", "#C6D8F7", "#E2D4F4", "#D5EBC8"];
-const EMOJI: [RegExp, string][] = [
-  [/hand|squeeze|grip|finger|wrist|ball/i, "✋"],
-  [/knee|heel|leg|quad/i, "🦵"],
-  [/ankle|foot|toe|calf/i, "🦶"],
-  [/balance|stand/i, "🧍"],
-  [/walk|step|march/i, "🚶"],
-  [/neck|chin/i, "🙆"],
-  [/back|chest|bridge/i, "🧘"],
-  [/word|speech|say/i, "🗣️"],
-  [/block|game|toy|stack/i, "🧸"],
-  [/reach|arm|shoulder/i, "💪"],
-];
-
-function placeholderSvg(name: string, i: number): string {
-  const bg = PALETTE[i % PALETTE.length];
-  const emoji = EMOJI.find(([r]) => r.test(name))?.[1] ?? "⭐";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<defs><radialGradient id="g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="${bg}"/></radialGradient>
-<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-opacity=".18"/></filter></defs>
-<rect width="512" height="512" rx="96" fill="${bg}"/>
-<circle cx="256" cy="240" r="150" fill="url(#g)" filter="url(#s)"/>
-<text x="256" y="300" font-size="160" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${emoji}</text>
-</svg>`;
-}
+  "Minimal editorial line illustration: one person drawn with a single confident dark ink line, one moving body part highlighted in teal, a dashed teal arrow showing the motion, soft pale blue background, lots of white space, no text, no numbers, no logos.";
 
 export async function runIllustrator(plan: Plan, keep: Art[] = []): Promise<Art[]> {
   const team = getBoard();
@@ -103,7 +78,7 @@ export async function runIllustrator(plan: Plan, keep: Art[] = []): Promise<Art[
       }
     }
     if (!art) {
-      const svg = new TextEncoder().encode(placeholderSvg(ex.name, i));
+      const svg = new TextEncoder().encode(exerciseDrawing(`${ex.name} ${ex.plainName}`, i));
       const file = await team.upload({ data: svg, name: `${ex.id}.svg`, type: "image/svg+xml" });
       art = { exerciseId: ex.id, attachmentId: file.id, kind: "placeholder", model: null };
     }

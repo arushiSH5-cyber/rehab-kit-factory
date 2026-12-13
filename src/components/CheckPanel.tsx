@@ -9,7 +9,7 @@ export default function CheckPanel({ kit }: { kit: Kit }) {
   const tl: { who: string; text: string; more?: string[] }[] = kit.timeline ?? [];
   const lastPlan = tl.map((t) => t.who === "planner" && !/fixed/i.test(t.text)).lastIndexOf(true);
   const caught = tl.slice(lastPlan + 1).filter((t) => /Safety check FAILED/.test(t.text)).pop();
-  const caughtLines = (caught?.more ?? []).filter((l) => l.startsWith("❌")).map((l) => l.replace(/^❌\s*/, ""));
+  const caughtLines = (caught?.more ?? []).filter((l) => /^[✗❌]/.test(l)).map((l) => l.replace(/^[✗❌]\s*/, ""));
   return (
     <div className="clay" style={{ padding: 20, boxShadow: c ? `0 0 0 1.5px ${c.pass ? "rgba(22,163,122,.35)" : "rgba(229,72,77,.45)"}, var(--clay)` : undefined }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

@@ -157,7 +157,7 @@ async function runTask(kitId: string, taskId: string, step: Step): Promise<boole
 
 async function postReport(kitId: string, report: ReturnType<typeof checkKit>, attempt: number) {
   const failed = report.rows.filter((r) => !r.pass);
-  const table = report.rows.map((r) => (r.pass ? `✅ ${r.exercise} · ${r.name}` : `❌ ${r.exercise}: ${r.detail}`)).join("\n");
+  const table = report.rows.map((r) => (r.pass ? `✓ ${r.exercise} · ${r.name}` : `✗ ${r.exercise}: ${r.detail}`)).join("\n");
   await postAs(
     "checker",
     kitId,
