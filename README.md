@@ -10,8 +10,8 @@ Built for **Sleigh the Backlog** (Vercel × Factory × Orion), Dec 13, 2026.
 
 | | |
 |---|---|
-| **Live demo** | _add Vercel URL after deploy_ |
-| **Pitch deck** | `/deck` on the live site (← → to move, F for fullscreen) |
+| **Live demo** | https://rehab-kit-factory.vercel.app |
+| **Pitch deck** | [rehab-kit-factory.vercel.app/deck](https://rehab-kit-factory.vercel.app/deck) (← → to move, F for fullscreen) |
 | **Video** | _add YouTube link_ |
 | **Challenges** | Best use of Vercel Board · Best use of Factory Primitives |
 
@@ -49,11 +49,13 @@ On the page, the factory is a live canvas: drag the agents around, watch packets
 ### What Factory did
 - A **Factory Droid** (Droid SDK, JSON-schema output) writes each plan: plain-language steps, safety notes and translations.
 - When the checker rejects a plan, the Droid gets the exact failed rows and fixes it, up to 2 tries.
+- **The Droid runs inside Vercel Functions.** The SDK installs `droid` into `/tmp` on first use and works in a `/tmp` folder, because the rest of a function's disk is read-only (`src/lib/llm.ts`).
+- **Fallback chain:** Factory Droid → AI Gateway (Claude Sonnet 4.5) → built-in exercise library. A planner outage slows the factory down; it never stops it, and every plan still goes through the same checker.
 - **Validation:** a separate code checker (`src/lib/checker.ts`) compares every plan to the prescription. The model never grades itself.
 
 ### What Vercel did
 - **Vercel Board:** tasks with `needs`, claims as agent profiles, replies in a per-kit thread, pictures as attachments, a blocked approval task, owner inspection.
-- **AI Gateway:** illustrations, parsing messy therapist notes, translation fallback.
+- **AI Gateway:** illustrations (`bfl/flux-2-klein-9b`), parsing messy therapist notes (`anthropic/claude-sonnet-4.5`), and the planner fallback. On Vercel it authenticates with OIDC, so no key is stored.
 - **Functions + `after()`:** the factory runs in the background after each request. **Cron:** a weekly progression proposal the therapist approves.
 
 ## Safety: how we verified
@@ -76,11 +78,28 @@ The safety checker is plain TypeScript. For every exercise it checks:
 
 1. Open the live demo, signed out.
 2. Under **01 · Intake**, pick **Stroke: hand & arm** (sample input: Maria, 64, Spanish, `hand squeezes 3×10 daily`).
-3. **Expected:** in a few seconds every node on the canvas turns green up to **Therapist**, the status reads *Waiting for therapist*, the safety check shows all rows passing, and the Board trace lists 5 tasks.
+3. **Expected:** in about 20 seconds every node on the canvas turns green up to **Therapist**, the status reads *Waiting for therapist*, the safety check shows all rows passing, and the Board trace lists 5 tasks.
 4. Press **Simulate a mistake** → a red retry loop appears on the canvas, the "Mistake caught, then fixed" card lists the failed rows, then the check passes again.
 5. Press **Approve & publish** → scan the QR or click **Patient page** to see the patient's phone kit in Spanish, with read-aloud.
 
 Any kit can be opened directly with `/?kit=<id>`.
+
+### Tested on the live site (Dec 13, 2026)
+
+All 8 presets were run end to end on https://rehab-kit-factory.vercel.app with the Factory Droid planner, AI pictures and the team's Vercel Board:
+
+| Preset | Language | Plan by | Pictures | Safety check |
+|---|---|---|---|---|
+| Stroke: hand & arm | Spanish | Factory Droid | 3 AI | 10/10 first try |
+| Knee replacement | English | Factory Droid | 3 AI | 7/7 first try |
+| Sprained ankle | English | Factory Droid | 3 AI | 7/7 first try |
+| Back & neck pain | Vietnamese | Factory Droid | 3 AI | 10/10 first try |
+| Fall prevention | Tagalog | Factory Droid | 3 AI | 10/10 first try |
+| Parkinson's | Chinese | Factory Droid | 2 AI | 7/7 first try |
+| Kids: cerebral palsy | English | Factory Droid | 2 AI | 5/5 first try |
+| Speech after stroke | Hindi | Factory Droid | 1 AI | 4/4 first try |
+
+Also checked live: a pasted note is parsed into an editable prescription; **Simulate a mistake** fails the check, the Droid fixes the plan, and the re-check passes; `+` on a dose keeps the picture and re-checks; approve publishes; the patient page and calendar file load signed out on a phone-sized screen.
 
 ![Patient page](docs/screenshots/patient.png) ![Deck](docs/screenshots/deck.png)
 

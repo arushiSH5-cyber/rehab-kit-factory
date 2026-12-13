@@ -126,8 +126,8 @@ export default function Home() {
           ))}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <span className="chip mono"><span className="dot" style={{ background: "var(--ink)" }} />board:{String(health?.board ?? "…")}</span>
-          <span className="chip mono"><span className="dot" style={{ background: health?.planner === "library" ? "var(--amber)" : "var(--green)" }} />{health?.planner === "droid" ? "factory droid" : health?.planner === "gateway" ? "ai gateway" : "offline"}</span>
+          <span className="chip mono"><span className="dot" style={{ background: "var(--ink)" }} />{health ? (health.board === "team" ? "Vercel Board · live" : "Local board") : "…"}</span>
+          <span className="chip mono"><span className="dot" style={{ background: health?.planner === "library" ? "var(--amber)" : "var(--green)" }} />{!health ? "…" : health.planner === "droid" ? "Factory Droid · on" : health.planner === "gateway" ? "AI Gateway · on" : "Offline mode"}</span>
         </div>
       </nav>
 
@@ -350,7 +350,12 @@ export default function Home() {
         <section className="wrap" style={{ padding: "10px 28px 60px" }}>
           <div className="eyebrow">Recent kits</div>
           <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "14px 4px 18px" }}>
-            {kits.slice(0, 12).map((k: Kit) => (
+            {kits
+              // Live status for the kit on screen; one card per patient (the newest), so repeat runs don't clutter the row.
+              .map((k: Kit) => (k.id === kit?.id ? { ...k, status: kit.status } : k))
+              .filter((k: Kit, i: number, all: Kit[]) => all.findIndex((o: Kit) => o.patient === k.patient && o.condition === k.condition) === i)
+              .slice(0, 12)
+              .map((k: Kit) => (
               <button key={k.id} className="clay" onClick={() => { setKit(null); setKitId(k.id); factoryRef.current?.scrollIntoView({ behavior: "smooth" }); }}
                 style={{ border: 0, cursor: "pointer", padding: "12px 16px", minWidth: 190, textAlign: "left", fontFamily: "inherit", color: "inherit", outline: k.id === kitId ? "1.5px solid var(--accent)" : undefined }}>
                 <span style={{ fontWeight: 500 }}>{k.patient}</span> <span className="muted">· {k.condition}</span>

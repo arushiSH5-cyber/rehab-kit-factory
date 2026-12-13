@@ -31,15 +31,24 @@ ${feedback?.length ? `\nYour last kit was REJECTED by the safety checker. Fix ex
 
 export async function runPlanner(rx: Prescription, feedback?: string[]): Promise<{ plan: Plan; engine: Engine }> {
   const engine = plannerEngine();
-  try {
-    if (engine === "droid") return { plan: await droidObject(Plan, plannerPrompt(rx, feedback)), engine };
-    if (engine === "gateway")
-      return { plan: await gatewayObject(Plan, "You are a careful rehab kit planner.", plannerPrompt(rx, feedback)), engine };
-  } catch (e) {
-    console.error(`[planner] ${engine} failed, using the built-in library:`, (e as Error).message);
+  const prompt = plannerPrompt(rx, feedback);
+  // Try the chosen engine first, then fall back down the chain: droid -> gateway -> library.
+  const chain: Engine[] = engine === "droid" ? ["droid", "gateway"] : engine === "gateway" ? ["gateway"] : [];
+  for (const e of chain) {
+    if (e === "gateway" && !hasGateway()) continue;
+    try {
+      if (e === "droid") return { plan: await droidObject(Plan, prompt), engine: e };
+      return { plan: await gatewayObject(Plan, "You are a careful rehab kit planner.", prompt), engine: e };
+    } catch (err) {
+      lastPlannerError = `${e}: ${(err as Error).message}`.slice(0, 500);
+      console.error(`[planner] ${e} failed, falling back:`, (err as Error).message);
+    }
   }
   return { plan: libraryPlan(rx), engine: "library" };
 }
+
+/** Last planner failure, shown by /api/health so a broken key is visible without digging in logs. */
+export let lastPlannerError: string | null = null;
 
 /** A therapist edited a number: copy the new dose into the plan without rewriting anything else. */
 export function patchPlan(plan: Plan, rx: Prescription): Plan {
@@ -70,8 +79,8 @@ export async function runIllustrator(plan: Plan, keep: Art[] = []): Promise<Art[
     let art: Art | null = null;
     if (hasGateway() && process.env.ILLUSTRATOR !== "off") {
       try {
-        const { bytes, model } = await illustrate(`${ex.picture} ${STYLE}`);
-        const file = await team.upload({ data: new Uint8Array(bytes), name: `${ex.id}.png`, type: "image/png" });
+        const { bytes, model, type, ext } = await illustrate(`${ex.picture} ${STYLE}`);
+        const file = await team.upload({ data: new Uint8Array(bytes), name: `${ex.id}.${ext}`, type });
         art = { exerciseId: ex.id, attachmentId: file.id, kind: "image", model };
       } catch (e) {
         console.error("[illustrator] image model failed, using a placeholder:", (e as Error).message);

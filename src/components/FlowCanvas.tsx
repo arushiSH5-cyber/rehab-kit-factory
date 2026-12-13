@@ -157,7 +157,7 @@ export default function FlowCanvas({ kit, onApprove, busy, qr }: { kit: Kit | nu
                 <path d={loop(pos.check, pos.plan)} fill="none" stroke="#e5484d" strokeWidth={2} strokeDasharray="6 6">
                   <animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite" />
                 </path>
-                <text x={(pos.check.x + pos.plan.x) / 2 + W / 2} y={Math.max(pos.check.y, pos.plan.y) + H + 100} textAnchor="middle" fontSize="11" fill="#e5484d" fontFamily="var(--font-mono)">rejected → reasons sent back → fixed</text>
+                <text x={(pos.check.x + pos.plan.x) / 2 + W / 2} y={Math.max(pos.check.y, pos.plan.y) + H + 56} textAnchor="middle" fontSize="11" fill="#e5484d" stroke="#f7f8fc" strokeWidth={4} paintOrder="stroke" fontFamily="var(--font-mono)">rejected → reasons sent back → fixed</text>
               </g>
             )}
           </svg>

@@ -1,6 +1,7 @@
 import { boardMode } from "@/lib/board";
 import { hasGateway, IMAGE_MODEL, plannerEngine, TEXT_MODEL } from "@/lib/llm";
 import { json } from "@/lib/http";
+import { lastPlannerError } from "@/lib/agents";
 
 export const dynamic = "force-dynamic";
 
@@ -13,5 +14,6 @@ export async function GET() {
     factory: Boolean(process.env.FACTORY_API_KEY),
     textModel: TEXT_MODEL,
     imageModel: IMAGE_MODEL,
+    lastPlannerError,
   });
 }
