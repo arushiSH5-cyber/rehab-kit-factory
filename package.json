@@ -9,12 +9,18 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@factory/droid-sdk": "^0.12.0",
+    "@vercel/board": "^0.80.0",
+    "ai": "^7.1.5",
     "next": "16.5.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

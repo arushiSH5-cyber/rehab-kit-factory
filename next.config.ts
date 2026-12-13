@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // The Factory Droid SDK spawns the droid CLI and the local board uses node:sqlite: keep both unbundled.
+  serverExternalPackages: ["@factory/droid-sdk", "@vercel/board"],
 };
 
 export default nextConfig;

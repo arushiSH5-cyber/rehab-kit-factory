@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local Vercel Board
+.board/
+
+# Pinterest inspiration: other people's work, never published
+design/inspo/
+.env*.local
+.env
