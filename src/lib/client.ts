@@ -11,11 +11,11 @@ export async function api<T = any>(url: string, body?: unknown): Promise<T> {
 }
 
 export const AGENTS = [
-  { step: "plan", who: "planner", name: "Planner", job: "Writes the plan", color: "var(--sage)", dark: "var(--sage-d)", badge: "🧠" },
-  { step: "illustrate", who: "illustrator", name: "Illustrator", job: "Draws each move", color: "var(--pink)", dark: "var(--pink-d)", badge: "🎨" },
-  { step: "design", who: "designer", name: "Designer", job: "Builds the kit", color: "var(--sky)", dark: "var(--sky-d)", badge: "📐" },
-  { step: "check", who: "safety-checker", name: "Safety Checker", job: "Checks every number", color: "var(--lilac)", dark: "var(--lilac-d)", badge: "🛡️" },
-  { step: "approve", who: "therapist", name: "Therapist", job: "Approves it", color: "var(--peach)", dark: "var(--peach-d)", badge: "🩺" },
+  { step: "plan", who: "planner", name: "Planner", job: "Writes the plan", color: "var(--sage)", dark: "var(--sage-d)", badge: "🧠", icon: "plan" },
+  { step: "illustrate", who: "illustrator", name: "Illustrator", job: "Draws each move", color: "var(--pink)", dark: "var(--pink-d)", badge: "🎨", icon: "illustrate" },
+  { step: "design", who: "designer", name: "Designer", job: "Builds the kit", color: "var(--sky)", dark: "var(--sky-d)", badge: "📐", icon: "design" },
+  { step: "check", who: "safety-checker", name: "Safety Checker", job: "Checks every number", color: "var(--lilac)", dark: "var(--lilac-d)", badge: "🛡️", icon: "check" },
+  { step: "approve", who: "therapist", name: "Therapist", job: "Approves it", color: "var(--peach)", dark: "var(--peach-d)", badge: "🩺", icon: "approve" },
 ] as const;
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ export const STATUS_LABEL: Record<string, string> = {
 
 export const STATUS_COLOR: Record<string, string> = {
   published: "var(--green)",
-  awaiting_approval: "var(--lilac-d)",
+  awaiting_approval: "var(--violet)",
   needs_fix: "var(--red)",
 };
 

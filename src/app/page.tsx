@@ -1,14 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import Robot from "@/components/Robot";
-import FactoryLine from "@/components/FactoryLine";
+import GlassHero from "@/components/GlassHero";
+import Icon from "@/components/Icon";
+import FlowCanvas from "@/components/FlowCanvas";
 import Timeline from "@/components/Timeline";
 import CheckPanel from "@/components/CheckPanel";
 import ExerciseCard from "@/components/ExerciseCard";
-import { AGENTS, STATUS_COLOR, STATUS_LABEL, api, isBusy, type Kit, type Preset } from "@/lib/client";
+import BoardTrace from "@/components/BoardTrace";
+import Proof from "@/components/Proof";
+import { STATUS_COLOR, STATUS_LABEL, api, isBusy, type Kit, type Preset } from "@/lib/client";
 
-const TILE = ["var(--pink)", "var(--mint)", "var(--butter)", "var(--sky)", "var(--lilac)", "var(--peach)", "var(--sage)", "var(--pink)"];
 
 export default function Home() {
   const [presets, setPresets] = useState<Preset[]>([]);
@@ -47,7 +49,7 @@ export default function Home() {
   const shownId = kit?.id as string | undefined;
   useEffect(() => {
     if (!shownId) return setQr(null);
-    QRCode.toDataURL(`${location.origin}/kit/${shownId}`, { margin: 1, width: 220, color: { dark: "#2b2140", light: "#ffffff" } }).then(setQr);
+    QRCode.toDataURL(`${location.origin}/kit/${shownId}`, { margin: 1, width: 220, color: { dark: "#0b1220", light: "#ffffff" } }).then(setQr);
   }, [shownId]);
 
   async function start(body: object) {
@@ -107,119 +109,110 @@ export default function Home() {
   return (
     <main>
       {/* ---------------- Nav ---------------- */}
-      <nav className="wrap" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px" }}>
+      <nav className="wrap" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 14, background: "var(--butter)", display: "grid", placeItems: "center", fontSize: 22, boxShadow: "var(--clay-sm)" }}>🏭</div>
-          <span className="display" style={{ fontSize: 22, fontWeight: 700 }}>Rehab Kit Factory</span>
+          <div style={{ width: 34, height: 34, borderRadius: 11, background: "conic-gradient(from 200deg,#4f7cff,#14b8c8,#8b7cf6,#4f7cff)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.6), 0 6px 16px -8px rgba(79,124,255,.8)" }} />
+          <span style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-.03em" }}>Rehab Kit Factory</span>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
-          <span className="chip"><span className="dot" style={{ background: "var(--ink)" }} />Vercel Board · {String(health?.board ?? "…")}</span>
-          <span className="chip"><span className="dot" style={{ background: health?.factory ? "var(--green)" : "var(--butter-d)" }} />Planner · {health?.planner === "droid" ? "Factory Droid" : health?.planner === "gateway" ? "AI Gateway" : "offline library"}</span>
+        <div className="clay" style={{ display: "flex", gap: 2, padding: 4, borderRadius: 999 }}>
+          {[["#start", "Make a kit"], ["#how", "Factory"], ["#review", "Review"]].map(([h, t]) => (
+            <a key={h} href={h} style={{ padding: "7px 14px", fontSize: 13, textDecoration: "none", borderRadius: 999, color: "var(--ink-2)" }}>{t}</a>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <span className="chip mono"><span className="dot" style={{ background: "var(--ink)" }} />board:{String(health?.board ?? "…")}</span>
+          <span className="chip mono"><span className="dot" style={{ background: health?.planner === "library" ? "var(--amber)" : "var(--green)" }} />{health?.planner === "droid" ? "factory droid" : health?.planner === "gateway" ? "ai gateway" : "offline"}</span>
         </div>
       </nav>
 
       {/* ---------------- Hero ---------------- */}
-      <section className="wrap g-hero" style={{ display: "grid", gridTemplateColumns: "1.05fr 1fr", gap: 40, alignItems: "center", padding: "30px 24px 50px" }}>
+      <section className="wrap g-hero" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "center", padding: "20px 28px 10px", minHeight: 560 }}>
         <div>
-          <div className="chip" style={{ background: "var(--pink)" }}>🎄 Sleigh the Backlog · Month of Giving</div>
-          <h1 style={{ fontSize: 64, lineHeight: 1.02, margin: "18px 0 16px" }}>
+          <div className="eyebrow">Sleigh the Backlog · Month of Giving · 2026</div>
+          <h1 style={{ fontSize: 92, margin: "18px 0 22px" }}>
             Prescriptions in.<br />
-            <span style={{ background: "linear-gradient(90deg,#e98ea2,#b29be6)", WebkitBackgroundClip: "text", color: "transparent" }}>Home rehab kits</span> out.
+            <em className="iri">Home rehab kits</em> out.
           </h1>
-          <p style={{ fontSize: 19, lineHeight: 1.55, maxWidth: 520 }} className="muted">
-            A therapist types a quick note. A team of agents turns it into a picture-by-picture home exercise kit in the patient&apos;s own language, checked number by number, approved by a human.
+          <p style={{ fontSize: 18, lineHeight: 1.6, maxWidth: 480, color: "var(--ink-2)", margin: 0 }}>
+            A therapist writes one quick note. Five agents turn it into a picture-by-picture home exercise kit in the patient&apos;s own language, checked number by number and approved by a human.
           </p>
-          <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
-            <a className="btn ink" href="#start">Make a kit →</a>
-            <a className="btn ghost" href="#how">How it works</a>
-          </div>
-          <div style={{ display: "flex", gap: 14, marginTop: 34, flexWrap: "wrap" }}>
-            {[
-              ["up to 70%", "of patients don't do their home exercises", "var(--pink)"],
-              ["2.4 billion", "people could benefit from rehab (WHO)", "var(--mint)"],
-              ["Every number", "checked by code before a human approves", "var(--butter)"],
-            ].map(([n, t, c]) => (
-              <div key={n} className="clay" style={{ padding: "14px 16px", flex: "1 1 150px", background: `linear-gradient(160deg,#fff 30%,${c})` }}>
-                <div className="display" style={{ fontSize: 24, fontWeight: 700 }}>{n}</div>
-                <div className="muted" style={{ fontSize: 13 }}>{t}</div>
-              </div>
-            ))}
+          <div style={{ display: "flex", gap: 10, marginTop: 30, flexWrap: "wrap" }}>
+            <a className="btn ink" href="#start">Make a kit <Icon name="arrow" size={16} /></a>
+            <a className="btn" href="#how">See the factory</a>
           </div>
         </div>
-
-        {/* Mini factory illustration */}
-        <div className="clay" style={{ position: "relative", padding: "34px 22px 26px", background: "linear-gradient(160deg,#fff7fa 0%,#fde3ea 55%,#ece4fa 100%)", overflow: "hidden" }}>
-          <div style={{ position: "absolute", width: 260, height: 260, borderRadius: "50%", background: "rgba(255,255,255,.5)", top: -80, right: -60 }} />
-          <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end", position: "relative" }}>
-            {AGENTS.slice(0, 4).map((a, i) => (
-              <div key={a.step} style={{ animation: `bob ${1.6 + i * 0.2}s ease-in-out ${i * 0.15}s infinite` }}>
-                <Robot color={a.color} dark={a.dark} badge={a.badge} state="working" size={0.72} />
-              </div>
-            ))}
+        <div style={{ position: "relative" }}>
+          <GlassHero height={560} />
+          <div className="clay" style={{ position: "absolute", left: 0, bottom: 40, padding: "12px 14px", maxWidth: 230 }}>
+            <div className="eyebrow">therapist note</div>
+            <code style={{ fontSize: 12, lineHeight: 1.5, display: "block", marginTop: 4 }}>Maria 64 stroke R hand, squeezes 3x10 daily, Spanish</code>
           </div>
-          <div style={{ position: "relative", marginTop: 4 }}>
-            <div className="belt" />
-            <div style={{ position: "absolute", top: -26, fontSize: 32, animation: "ride 4s linear infinite" }}>📄</div>
-            <div style={{ position: "absolute", top: -26, fontSize: 32, animation: "ride 4s linear 2s infinite" }}>📄</div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22 }}>
-            <div className="clay" style={{ padding: "10px 14px", fontSize: 13, transform: "rotate(-3deg)", maxWidth: 190 }}>
-              <div className="eyebrow" style={{ fontSize: 10 }}>Therapist note</div>
-              <code style={{ fontSize: 12 }}>Maria 64 stroke R hand, squeezes 3x10 daily, Spanish</code>
-            </div>
-            <div style={{ fontSize: 34 }}>➜</div>
-            <div className="clay" style={{ width: 120, padding: 10, borderRadius: 26, background: "#2b2140", transform: "rotate(3deg)" }}>
-              <div style={{ background: "#fff8f5", borderRadius: 18, padding: 10, fontSize: 11 }}>
-                <div style={{ fontWeight: 800 }}>¡Hola Maria!</div>
-                <div style={{ height: 38, borderRadius: 10, background: "var(--pink)", margin: "6px 0" }} />
-                <div style={{ fontWeight: 800, color: "#3a7f69" }}>3 × 10 reps</div>
-                <div className="muted">Apretar la mano</div>
-              </div>
-            </div>
+          <div className="clay" style={{ position: "absolute", right: 0, top: 50, padding: "12px 14px", width: 190 }}>
+            <div className="eyebrow">patient kit</div>
+            <div className="serif" style={{ fontSize: 24, marginTop: 4 }}>¡Hola Maria!</div>
+            <div style={{ fontSize: 13, marginTop: 2 }}>Apretar la mano · <b>3 × 10</b></div>
+            <div style={{ fontSize: 12, marginTop: 6, color: "var(--green)", display: "flex", gap: 6, alignItems: "center" }}><Icon name="check" size={14} /> 10/10 checks passed</div>
           </div>
         </div>
       </section>
 
+      {/* Stats strip */}
+      <section className="wrap" style={{ padding: "10px 28px 60px" }}>
+        <div className="clay" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", padding: "8px 0" }}>
+          {[
+            ["Up to 70%", "of patients don't do their prescribed home exercises", "Overview of systematic reviews, 2024"],
+            ["2.4 billion", "people live with a condition that could benefit from rehab", "World Health Organization"],
+            ["Every number", "checked by code against the prescription before a therapist approves", "Our safety checker"],
+          ].map(([n, t, src], i) => (
+            <div key={n} style={{ padding: "18px 26px", borderLeft: i ? "1px solid var(--line)" : undefined }}>
+              <div className="serif" style={{ fontSize: 44 }}>{n}</div>
+              <div style={{ fontSize: 14, color: "var(--ink-2)", marginTop: 6, lineHeight: 1.45 }}>{t}</div>
+              <div className="eyebrow" style={{ marginTop: 8, fontSize: 10 }}>{src}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ---------------- Intake ---------------- */}
-      <section id="start" className="wrap" style={{ padding: "20px 24px 40px" }}>
-        <div className="eyebrow">Step 1</div>
-        <h2 style={{ fontSize: 38, margin: "4px 0 6px" }}>Pick a patient, or paste a note</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Physical, occupational and speech therapy. Eight real-world cases, one factory.</p>
-        <div className="g-tiles" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16, marginTop: 20 }}>
+      <section id="start" className="wrap" style={{ padding: "20px 28px 40px", scrollMarginTop: 20 }}>
+        <div className="eyebrow">01 · Intake</div>
+        <h2 style={{ fontSize: 56, margin: "10px 0 8px" }}>Pick a patient, <em>or paste a note.</em></h2>
+        <p className="muted" style={{ margin: 0, fontSize: 16 }}>Physical, occupational and speech therapy. Eight real-world cases, one factory.</p>
+        <div className="g-tiles" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginTop: 28 }}>
           {presets.map((p, i) => (
             <button key={p.id} onClick={() => start({ preset: p.id })} disabled={busy} className="clay"
-              style={{ border: 0, cursor: "pointer", textAlign: "left", padding: 18, background: `linear-gradient(165deg,#fff 35%,${TILE[i]})`, transition: "transform .2s", fontFamily: "inherit", color: "inherit" }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px) rotate(-.5deg)")}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = "none")}>
-              <div style={{ width: 58, height: 58, borderRadius: 20, background: TILE[i], display: "grid", placeItems: "center", fontSize: 30, boxShadow: "var(--clay-sm)" }}>{p.emoji}</div>
-              <div className="display" style={{ fontSize: 19, fontWeight: 700, marginTop: 12 }}>{p.title}</div>
-              <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>{p.who}</div>
-              <div style={{ marginTop: 10, display: "flex", gap: 6 }}>
-                <span className="chip" style={{ fontSize: 11 }}>{p.therapy}</span>
-                <span className="chip" style={{ fontSize: 11 }}>{p.prescription.patient.firstName}, {p.prescription.patient.age}</span>
+              style={{ border: 0, cursor: "pointer", textAlign: "left", padding: 20, transition: "transform .2s, box-shadow .2s", fontFamily: "inherit", color: "inherit", minHeight: 176, display: "flex", flexDirection: "column" }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 0 0 1px rgba(20,184,200,.35), 0 24px 50px -24px rgba(30,60,110,.45)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = ""; }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ width: 46, height: 46, borderRadius: 14, display: "grid", placeItems: "center", color: ["#4f7cff", "#14b8c8", "#8b7cf6"][i % 3], background: "linear-gradient(145deg,#fff,rgba(255,255,255,.4))", boxShadow: "var(--clay-sm)" }}>
+                  <Icon name={p.id} size={24} />
+                </div>
+                <span className="mono muted" style={{ fontSize: 11 }}>{p.therapy}</span>
               </div>
+              <div style={{ fontSize: 17, fontWeight: 500, letterSpacing: "-.02em", marginTop: "auto", paddingTop: 18 }}>{p.title}</div>
+              <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>{p.prescription.patient.firstName}, {p.prescription.patient.age} · {p.who}</div>
             </button>
           ))}
         </div>
 
-        <div className="clay" style={{ marginTop: 22, padding: 22, display: "grid", gridTemplateColumns: "1fr auto", gap: 16, alignItems: "end" }}>
-          <div>
-            <div className="display" style={{ fontWeight: 700, fontSize: 18, marginBottom: 8 }}>✍️ Or paste a therapist&apos;s shorthand</div>
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Rosa 82 fall risk, sit to stand 2x8 daily, heel raises 2x10 daily, balance 3x10s daily, Spanish" />
-          </div>
-          <button className="btn ink" onClick={parse} disabled={busy || !note.trim()}>Read the note</button>
+        <div className="clay" style={{ marginTop: 14, padding: 20, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 16, alignItems: "center" }}>
+          <div style={{ width: 46, height: 46, borderRadius: 14, display: "grid", placeItems: "center", background: "var(--ink)", color: "#fff" }}><Icon name="note" size={22} /></div>
+          <textarea style={{ minHeight: 52 }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Paste a therapist's shorthand, e.g.  Rosa 82 fall risk, sit to stand 2x8 daily, heel raises 2x10 daily, balance 3x10s daily, Spanish" />
+          <button className="btn ink" onClick={parse} disabled={busy || !note.trim()}>Read note</button>
         </div>
 
         {draft && (
-          <div className="clay fade-in" style={{ marginTop: 16, padding: 22 }}>
+          <div className="clay fade-in" style={{ marginTop: 14, padding: 22 }}>
             <div className="eyebrow">Confirm before the factory runs</div>
-            <h3 style={{ margin: "4px 0 12px" }}>{draft.patient.firstName} · {draft.patient.condition} · {draft.patient.language.toUpperCase()}</h3>
+            <div className="serif" style={{ fontSize: 32, margin: "6px 0 14px" }}>{draft.patient.firstName} · <em>{draft.patient.condition}</em> · {draft.patient.language.toUpperCase()}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="eyebrow" style={{ display: "grid", gridTemplateColumns: "2fr repeat(3,1fr) 1.4fr", gap: 8 }}><span>exercise</span><span>sets</span><span>reps</span><span>hold (s)</span><span>how often</span></div>
               {draft.exercises.map((e: Kit, i: number) => (
                 <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr repeat(3,1fr) 1.4fr", gap: 8, alignItems: "center" }}>
                   <input value={e.name} onChange={(v) => { const d = structuredClone(draft); d.exercises[i].name = v.target.value; setDraft(d); }} />
                   {(["sets", "reps", "holdSeconds"] as const).map((f) => (
-                    <input key={f} type="number" min={1} placeholder={f === "holdSeconds" ? "hold s" : f} value={e[f] ?? ""}
+                    <input key={f} type="number" min={1} placeholder="—" value={e[f] ?? ""}
                       onChange={(v) => { const d = structuredClone(draft); d.exercises[i][f] = v.target.value ? Number(v.target.value) : null; setDraft(d); }} />
                   ))}
                   <select value={e.frequency} onChange={(v) => { const d = structuredClone(draft); d.exercises[i].frequency = v.target.value; setDraft(d); }}>
@@ -228,96 +221,144 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-              <button className="btn ink" disabled={busy} onClick={() => start({ prescription: draft })}>Looks right → start the factory</button>
-              <button className="btn ghost" onClick={() => setDraft(null)}>Cancel</button>
+            <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+              <button className="btn ink" disabled={busy} onClick={() => start({ prescription: draft })}>Looks right, start the factory <Icon name="arrow" size={16} /></button>
+              <button className="btn" onClick={() => setDraft(null)}>Cancel</button>
             </div>
           </div>
         )}
-        {err && <div className="chip" style={{ marginTop: 14, background: "#fde4e3" }}>⚠️ {err}</div>}
+        {err && <div className="chip" style={{ marginTop: 14, color: "var(--red)" }}>⚠ {err}</div>}
       </section>
 
       {/* ---------------- Factory ---------------- */}
-      <section ref={factoryRef} id="how" className="wrap" style={{ padding: "30px 24px 40px", scrollMarginTop: 20 }}>
+      <section ref={factoryRef} id="how" className="wrap" style={{ padding: "50px 28px 30px", scrollMarginTop: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
           <div>
-            <div className="eyebrow">Step 2 · the factory</div>
-            <h2 style={{ fontSize: 38, margin: "4px 0 0" }}>{kit ? `${kit.prescription.patient.firstName}'s kit is on the line` : "Five agents, one checked kit"}</h2>
-            <p className="muted" style={{ margin: "6px 0 0" }}>Every step is a Vercel Board task. Each agent claims it, does its job, and hands off.</p>
+            <div className="eyebrow">02 · The factory · Vercel Board</div>
+            <h2 style={{ fontSize: 56, margin: "10px 0 8px" }}>{kit ? <>{kit.prescription.patient.firstName}&apos;s kit, <em>on the line.</em></> : <>Five agents. <em>One checked kit.</em></>}</h2>
+            <p className="muted" style={{ margin: 0, fontSize: 16 }}>Every step is a Board task. Each agent claims it, does its one job, and hands off.</p>
           </div>
           {status && (
-            <span className="chip" style={{ fontSize: 15, padding: "10px 16px" }}>
-              <span className="dot" style={{ background: STATUS_COLOR[status] ?? "var(--butter-d)", animation: isBusy(status) ? "glow 1.2s infinite" : undefined }} />
+            <span className="chip" style={{ fontSize: 14, padding: "9px 16px" }}>
+              <span className="dot" style={{ background: STATUS_COLOR[status] ?? "var(--accent)", animation: isBusy(status) ? "glow 1.2s infinite" : undefined }} />
               {STATUS_LABEL[status] ?? status}
             </span>
           )}
         </div>
-        <div style={{ marginTop: 20 }}>
-          <FactoryLine kit={kit} />
+        <div style={{ marginTop: 26 }}>
+          <FlowCanvas kit={kit} busy={busy} qr={qr} onApprove={() => act("approve", { by: kit.prescription.therapist.name })} />
         </div>
       </section>
 
       {/* ---------------- Review ---------------- */}
       {kit?.exercises?.length > 0 && (
-        <section className="wrap fade-in" style={{ padding: "10px 24px 50px" }}>
-          <div className="eyebrow">Step 3 · review &amp; approve</div>
-          <h2 style={{ fontSize: 38, margin: "4px 0 16px" }}>The therapist decides</h2>
+        <section id="review" className="wrap fade-in" style={{ padding: "40px 28px 60px", scrollMarginTop: 20 }}>
+          <div className="eyebrow">03 · Review &amp; approve</div>
+          <h2 style={{ fontSize: 56, margin: "10px 0 20px" }}>The therapist <em>decides.</em></h2>
+          <Proof kit={kit} />
 
-          <div className="clay" style={{ padding: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 20 }}>
-            <button className="btn mint" disabled={busy || status !== "awaiting_approval"} onClick={() => act("approve", { by: kit.prescription.therapist.name })}>
-              ✅ Approve &amp; publish
+          <div className="clay" style={{ padding: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 20, borderRadius: 999 }}>
+            <button className="btn ink" disabled={busy || status !== "awaiting_approval"} onClick={() => act("approve", { by: kit.prescription.therapist.name })}>
+              <Icon name="approve" size={16} /> {status === "published" ? "Published" : "Approve & publish"}
             </button>
             <button className="btn pink" disabled={busy || isBusy(status)} onClick={() => act("simulate-mistake")} title="Demo: slip a wrong number into the plan">
-              💥 Simulate a mistake
+              <Icon name="bolt" size={16} /> Simulate a mistake
             </button>
             {kit.exercises.some((e: Kit) => e.local) && (
-              <button className="btn lilac" onClick={() => setLocal(!local)}>🌐 {local ? "English" : kit.languageName}</button>
+              <button className="btn" onClick={() => setLocal(!local)}><Icon name="globe" size={16} /> {local ? "English" : kit.languageName}</button>
             )}
-            <a className="btn sky" href={kit.icsUrl}>📅 Reminders</a>
-            <a className="btn ghost" href={`/kit/${kit.id}`} target="_blank" rel="noreferrer">📱 Open patient page</a>
-            <span className="muted" style={{ fontSize: 13 }}>Tip: use − / + on a dose. Only the numbers change; the pictures stay.</span>
+            <a className="btn" href={kit.icsUrl}><Icon name="calendar" size={16} /> Reminders</a>
+            <a className="btn" href={`/kit/${kit.id}`} target="_blank" rel="noreferrer"><Icon name="phone" size={16} /> Patient page</a>
+            <span className="muted" style={{ fontSize: 12, padding: "0 8px" }}>Use − / + on a dose: only the numbers change, the pictures stay.</span>
           </div>
 
-          <div className="g-review" style={{ display: "grid", gridTemplateColumns: "1.35fr 1fr", gap: 22, alignItems: "start" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div className="clay" style={{ padding: "16px 20px", display: "flex", gap: 16, alignItems: "center", background: "linear-gradient(120deg,#fff 50%,var(--peach))" }}>
-                {qr && <img src={qr} alt="QR code to the patient's kit" width={92} height={92} style={{ borderRadius: 16 }} />}
+          <div className="g-review" style={{ display: "grid", gridTemplateColumns: "1.35fr 1fr", gap: 20, alignItems: "start" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="clay" style={{ padding: "18px 20px", display: "flex", gap: 18, alignItems: "center" }}>
+                {qr && <img src={qr} alt="QR code to the patient's kit" width={88} height={88} style={{ borderRadius: 12, boxShadow: "var(--clay-sm)" }} />}
                 <div>
-                  <div className="eyebrow">For {kit.prescription.patient.firstName}, from {kit.prescription.therapist.name}</div>
-                  <div className="display" style={{ fontSize: 21, fontWeight: 600, marginTop: 4 }}>{local && kit.greetingLocal ? kit.greetingLocal : kit.greeting}</div>
-                  <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{kit.prescription.weeks} weeks · {kit.languageName} · scan to open on a phone</div>
+                  <div className="eyebrow">For {kit.prescription.patient.firstName} · from {kit.prescription.therapist.name}</div>
+                  <div className="serif" style={{ fontSize: 28, marginTop: 6, lineHeight: 1.1 }}>{local && kit.greetingLocal ? kit.greetingLocal : kit.greeting}</div>
+                  <div className="muted mono" style={{ fontSize: 11, marginTop: 6 }}>{kit.prescription.weeks} weeks · {kit.languageName} · scan to open on a phone</div>
                 </div>
               </div>
               {kit.exercises.map((ex: Kit, i: number) => (
                 <ExerciseCard key={ex.id} ex={ex} i={i} local={local} busy={busy || isBusy(status)} onBump={(d) => bump(i, d)} />
               ))}
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <CheckPanel kit={kit} />
               <Timeline kit={kit} />
             </div>
           </div>
+          <div style={{ marginTop: 20 }}>
+            <BoardTrace kit={kit} />
+          </div>
         </section>
       )}
 
+      {/* ---------------- Try it live + who did what ---------------- */}
+      <section className="wrap" style={{ padding: "40px 28px 50px" }}>
+        <div className="eyebrow">04 · Try it live</div>
+        <h2 style={{ fontSize: 56, margin: "10px 0 24px" }}>Break it. <em>Watch it hold.</em></h2>
+        <div className="g-tiles" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
+          {[
+            ["01", "Change one number", "Press + on any dose. Only the planner's numbers, the design and the safety check run again. The pictures are kept, and the therapist approves the new version."],
+            ["02", "Inject a mistake", "Press Simulate a mistake. A wrong number slips into the plan. The code checker rejects it, sends the reasons back to the planner, and only a fixed plan reaches approval."],
+            ["03", "Scan as the patient", "Approve, then scan the QR. The phone page reads each step aloud in the patient's language, tracks what's done today, and adds calendar reminders."],
+          ].map(([n, t, d]) => (
+            <div key={n} className="clay" style={{ padding: 22 }}>
+              <div className="mono muted" style={{ fontSize: 12 }}>{n}</div>
+              <div style={{ fontSize: 19, fontWeight: 500, letterSpacing: "-.02em", margin: "10px 0 6px" }}>{t}</div>
+              <div className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>{d}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="g-review" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
+          {[
+            ["Factory did", [
+              "A Factory Droid writes each plan as structured JSON (Droid SDK, JSON-schema output).",
+              "When the checker rejects a plan, the Droid gets the exact reasons and fixes it (up to 2 tries).",
+              "Validated by a separate code checker, never by the model that wrote it.",
+            ]],
+            ["Vercel did", [
+              "Vercel Board: every step is a task linked with needs; each agent claims, posts and hands off; approval is a blocked task the therapist unblocks.",
+              "AI Gateway: illustrations, note parsing and translation. Cron: a weekly progression proposal.",
+              "Functions with after() run the factory in the background; pictures live as Board attachments.",
+            ]],
+          ].map(([h, items]) => (
+            <div key={h as string} className="clay" style={{ padding: 22 }}>
+              <div className="serif" style={{ fontSize: 30 }}><em>{h}</em></div>
+              <ul style={{ margin: "12px 0 0", paddingLeft: 18, color: "var(--ink-2)", fontSize: 14, lineHeight: 1.65 }}>
+                {(items as string[]).map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ---------------- Recent ---------------- */}
       {kits.length > 0 && (
-        <section className="wrap" style={{ padding: "10px 24px 70px" }}>
+        <section className="wrap" style={{ padding: "10px 28px 60px" }}>
           <div className="eyebrow">Recent kits</div>
-          <div style={{ display: "flex", gap: 12, overflowX: "auto", padding: "12px 4px 18px" }}>
+          <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "14px 4px 18px" }}>
             {kits.slice(0, 12).map((k: Kit) => (
               <button key={k.id} className="clay" onClick={() => { setKit(null); setKitId(k.id); factoryRef.current?.scrollIntoView({ behavior: "smooth" }); }}
-                style={{ border: 0, cursor: "pointer", padding: "12px 16px", minWidth: 180, textAlign: "left", fontFamily: "inherit", color: "inherit", outline: k.id === kitId ? "3px solid var(--lilac-d)" : undefined }}>
-                <b>{k.patient}</b> <span className="muted">· {k.condition}</span>
-                <div style={{ fontSize: 12, marginTop: 4 }}><span className="dot" style={{ background: STATUS_COLOR[k.status] ?? "var(--butter-d)", marginRight: 6 }} />{STATUS_LABEL[k.status] ?? k.status}</div>
+                style={{ border: 0, cursor: "pointer", padding: "12px 16px", minWidth: 190, textAlign: "left", fontFamily: "inherit", color: "inherit", outline: k.id === kitId ? "1.5px solid var(--accent)" : undefined }}>
+                <span style={{ fontWeight: 500 }}>{k.patient}</span> <span className="muted">· {k.condition}</span>
+                <div style={{ fontSize: 12, marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}><span className="dot" style={{ background: STATUS_COLOR[k.status] ?? "var(--accent)" }} />{STATUS_LABEL[k.status] ?? k.status}</div>
               </button>
             ))}
           </div>
         </section>
       )}
 
-      <footer className="wrap muted" style={{ padding: "0 24px 40px", fontSize: 13 }}>
-        A practice tool for therapists and patients. It never changes a prescription, and every kit is approved by a licensed therapist. Built with Vercel Board, Factory Droid and Vercel AI Gateway.
+      <footer className="wrap" style={{ padding: "30px 28px 50px", borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
+        <div className="serif" style={{ fontSize: 28 }}>Rehab Kit <em>Factory</em></div>
+        <div className="muted" style={{ fontSize: 13, maxWidth: 560, lineHeight: 1.6 }}>
+          A practice tool for therapists and patients. It never changes a prescription, and every kit is approved by a licensed therapist. Built with Vercel Board, Factory Droid and Vercel AI Gateway.
+        </div>
       </footer>
     </main>
   );
