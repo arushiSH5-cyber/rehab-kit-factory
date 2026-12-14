@@ -9,8 +9,16 @@ import CheckPanel from "@/components/CheckPanel";
 import ExerciseCard from "@/components/ExerciseCard";
 import BoardTrace from "@/components/BoardTrace";
 import Proof from "@/components/Proof";
+import Doodles from "@/components/Doodles";
+import { tick } from "@/components/Delight";
+import { exerciseDrawing } from "@/lib/drawings";
 import { STATUS_COLOR, STATUS_LABEL, api, isBusy, type Kit, type Preset } from "@/lib/client";
 
+
+const GRADS = ["linear-gradient(145deg,#22c3d3,#4f7cff)", "linear-gradient(145deg,#a28ff8,#6d5cf0)", "linear-gradient(145deg,#1fbf8f,#14b8c8)", "linear-gradient(145deg,#4f7cff,#8b7cf6)", "linear-gradient(145deg,#f59e8b,#e5484d)"];
+const grad = (n: string) => GRADS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % GRADS.length];
+const ago = (t: string) => { const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? "just now" : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
+const art = (name: string, i: number) => `data:image/svg+xml;utf8,${encodeURIComponent(exerciseDrawing(name, i))}`;
 
 export default function Home() {
   const [presets, setPresets] = useState<Preset[]>([]);
@@ -55,6 +63,13 @@ export default function Home() {
     const t = setInterval(load, fast ? 900 : 3000);
     return () => clearInterval(t);
   }, [load, fast]);
+
+  const st = kit?.status as string | undefined;
+  const [prevSt, setPrevSt] = useState<string | undefined>();
+  useEffect(() => {
+    if (st && prevSt && st !== prevSt && ["awaiting_approval", "published"].includes(st)) tick("ok");
+    setPrevSt(st);
+  }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shownId = kit?.id as string | undefined;
   useEffect(() => {
@@ -143,33 +158,47 @@ export default function Home() {
 
       <div className="g-app" style={{ flex: 1, display: "grid", gridTemplateColumns: "290px 1fr", minHeight: 0 }}>
         {/* ---------------- Sidebar: kits ---------------- */}
-        <aside style={{ borderRight: "1px solid var(--line)", padding: 16, display: "flex", flexDirection: "column", gap: 12, background: "rgba(255,255,255,.35)" }}>
+        <aside className="glass-side" style={{ borderRight: "1px solid rgba(255,255,255,.7)", padding: 16, display: "flex", flexDirection: "column", gap: 10, position: "sticky", top: 59, height: "calc(100vh - 59px)" }}>
           <button className="btn ink" style={{ justifyContent: "center" }} onClick={() => open(null)}>+ New kit</button>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patients" />
-          <div className="eyebrow" style={{ marginTop: 4 }}>Kits · {kits.length}</div>
-          <div className="g-side" style={{ display: "flex", flexDirection: "column", gap: 4, overflowY: "auto", maxHeight: "calc(100vh - 220px)" }}>
-            {shown.map((k) => {
-              const active = k.id === kitId;
-              return (
-                <button key={k.id} onClick={() => open(k.id)}
-                  style={{ textAlign: "left", border: 0, cursor: "pointer", padding: "10px 12px", borderRadius: 14, fontFamily: "inherit", color: "inherit",
-                    background: active ? "#fff" : "transparent", boxShadow: active ? "0 0 0 1px rgba(20,184,200,.4), 0 10px 24px -16px rgba(30,60,110,.5)" : undefined }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                    <span style={{ fontWeight: 600, fontSize: 14 }}>{k.patient}</span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, color: STATUS_COLOR[k.status] ?? "var(--accent)" }}>
-                      <span className="dot" style={{ background: STATUS_COLOR[k.status] ?? "var(--accent)" }} />{STATUS_LABEL[k.status] ?? k.status}
-                    </span>
-                  </div>
-                  <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{k.condition} · {k.exercises} exercises · {String(k.language).toUpperCase()}</div>
-                </button>
-              );
-            })}
+                    <div className="g-side" style={{ display: "flex", flexDirection: "column", gap: 2, overflowY: "auto", maxHeight: "calc(100vh - 200px)" }}>
+            {([
+              ["Waiting for you", shown.filter((k) => k.status === "awaiting_approval")],
+              ["In the factory", shown.filter((k) => isBusy(k.status) || k.status === "needs_fix")],
+              ["Published", shown.filter((k) => k.status === "published")],
+            ] as [string, Kit[]][]).map(([h, list]) => list.length > 0 && (
+              <div key={h} style={{ display: "contents" }}>
+                <div className="eyebrow" style={{ margin: "10px 6px 4px", display: "flex", justifyContent: "space-between" }}><span>{h}</span><span>{list.length}</span></div>
+                {list.map((k) => {
+                  const active = k.id === kitId;
+                  return (
+                    <button key={k.id} className="kitrow" onClick={() => open(k.id)}
+                      style={{ textAlign: "left", border: 0, cursor: "pointer", padding: "9px 10px", borderRadius: 14, fontFamily: "inherit", color: "inherit", display: "flex", gap: 10, alignItems: "center",
+                        background: active ? "#fff" : "transparent", boxShadow: active ? "0 0 0 1px rgba(20,184,200,.45), 0 12px 26px -16px rgba(30,60,110,.55)" : undefined }}>
+                      <span className="av" style={{ background: grad(k.patient) }}>{String(k.patient)[0]}</span>
+                      <span style={{ minWidth: 0, flex: 1 }}>
+                        <span style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
+                          <span style={{ fontWeight: 600, fontSize: 14 }}>{k.patient}</span>
+                          <span className="mono muted" style={{ fontSize: 10 }}>{ago(k.updatedAt)}</span>
+                        </span>
+                        <span className="muted" style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden" }}>
+                          <span className="dot" style={{ background: STATUS_COLOR[k.status] ?? "var(--accent)", animation: isBusy(k.status) ? "glow 1.2s infinite" : undefined }} />
+                          {k.condition} · {String(k.language).toUpperCase()}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
             {!shown.length && <div className="muted" style={{ fontSize: 13, padding: 8 }}>No kits yet. Start one.</div>}
           </div>
         </aside>
 
         {/* ---------------- Main ---------------- */}
-        <main style={{ padding: "26px 28px 60px", minWidth: 0 }}>
+        <main style={{ padding: "26px 28px 60px", minWidth: 0, position: "relative" }}>
+          <Doodles />
+          <div style={{ position: "relative", zIndex: 1 }}>
           {err && <div className="chip" style={{ marginBottom: 14, color: "var(--red)" }}>{err}</div>}
 
           {!kitId ? (
@@ -177,16 +206,52 @@ export default function Home() {
             <div className="fade-in">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
                 <div>
-                  <div className="eyebrow">New home kit</div>
-                  <h1 style={{ fontSize: 52, margin: "8px 0 6px" }}>Write the prescription. <em className="iri">Agents build the kit.</em></h1>
-                  <p className="muted" style={{ margin: 0, fontSize: 15, maxWidth: 620 }}>Paste a note the way you&apos;d write it, or start from a patient. A Factory Droid plans it, Vercel Board runs every handoff, code checks every number, and you approve.</p>
+                  <div className="eyebrow">Therapist dashboard · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</div>
+                  <h1 style={{ fontSize: 50, margin: "8px 0 6px" }}>Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}. <em className="iri">{kits.filter((k) => k.status === "awaiting_approval").length} kits</em> need you.</h1>
+                  <p className="muted" style={{ margin: 0, fontSize: 15, maxWidth: 620 }}>Write a prescription and the agents build the kit. You only review and approve.</p>
                 </div>
-                <div className="g-hide" style={{ width: 260, height: 200, flexShrink: 0 }}><GlassHero height={200} /></div>
+                <div className="g-hide" style={{ width: 240, height: 190, flexShrink: 0 }}><GlassHero height={190} /></div>
               </div>
 
-              <div className="clay" style={{ marginTop: 22, padding: 20 }}>
+              <div className="g-tiles" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12, marginTop: 20 }}>
+                {[
+                  ["Waiting for you", kits.filter((k) => k.status === "awaiting_approval").length, "var(--violet)", "approve"],
+                  ["In the factory", kits.filter((k) => isBusy(k.status) || k.status === "needs_fix").length, "var(--accent)", "plan"],
+                  ["Published", kits.filter((k) => k.status === "published").length, "var(--green)", "phone"],
+                  ["Languages", new Set(kits.map((k) => k.language)).size, "var(--accent-2)", "globe"],
+                ].map(([t, n, c, ic]) => (
+                  <div key={t as string} className="clay tilt" style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                    <span className="av" style={{ width: 42, height: 42, background: c as string }}><Icon name={ic as string} size={20} /></span>
+                    <span>
+                      <span className="serif" style={{ fontSize: 36, display: "block", lineHeight: 1 }}>{n as number}</span>
+                      <span className="muted" style={{ fontSize: 12 }}>{t as string}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {kits.some((k) => k.status === "awaiting_approval") && (
+                <>
+                  <div className="eyebrow" style={{ margin: "24px 0 10px" }}>Ready for your review</div>
+                  <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 6 }}>
+                    {kits.filter((k) => k.status === "awaiting_approval").slice(0, 6).map((k) => (
+                      <button key={k.id} className="clay tilt" onClick={() => open(k.id)}
+                        style={{ border: 0, cursor: "pointer", textAlign: "left", padding: 16, minWidth: 220, fontFamily: "inherit", color: "inherit", display: "flex", flexDirection: "column", gap: 10 }}>
+                        <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                          <span className="av" style={{ background: grad(k.patient) }}>{String(k.patient)[0]}</span>
+                          <span><b style={{ fontWeight: 600 }}>{k.patient}</b><br /><span className="muted" style={{ fontSize: 12 }}>{k.condition}</span></span>
+                        </span>
+                        <span className="mono muted" style={{ fontSize: 11 }}>{k.exercises} exercises · {String(k.language).toUpperCase()} · {ago(k.updatedAt)}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--violet)" }}>Review &amp; approve →</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <div className="clay" style={{ marginTop: 24, padding: 20 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <div style={{ fontWeight: 600, display: "flex", gap: 8, alignItems: "center" }}><Icon name="note" size={18} /> Therapist&apos;s note</div>
+                  <div style={{ fontWeight: 600, display: "flex", gap: 10, alignItems: "center", fontSize: 16 }}><span className="av" style={{ width: 32, height: 32, background: "var(--ink)" }}><Icon name="note" size={16} /></span> New prescription</div>
                   <button className="btn sm" onClick={() => setNote("Rosa 82 fall risk, sit to stand 2x8 daily, heel raises 2x10 daily, balance 3x10s daily, Tagalog")}>Use an example</button>
                 </div>
                 <textarea style={{ minHeight: 90, width: "100%" }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g.  Rosa 82 fall risk, sit to stand 2x8 daily, heel raises 2x10 daily, balance 3x10s daily, Spanish" />
@@ -229,17 +294,16 @@ export default function Home() {
               <div className="eyebrow" style={{ margin: "26px 0 12px" }}>Or start from a patient · PT, OT and speech</div>
               <div className="g-tiles" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>
                 {presets.map((p, i) => (
-                  <button key={p.id} onClick={() => start({ preset: p.id })} disabled={busy} className="clay tile"
-                    style={{ border: 0, cursor: "pointer", textAlign: "left", padding: 16, fontFamily: "inherit", color: "inherit", display: "flex", flexDirection: "column", gap: 10 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: ["#4f7cff", "#14b8c8", "#8b7cf6"][i % 3] }}><Icon name={p.id} size={22} /></span>
-                      <span className="mono muted" style={{ fontSize: 10 }}>{p.therapy}</span>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 15, fontWeight: 600 }}>{p.title}</div>
-                      <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{p.prescription.patient.firstName}, {p.prescription.patient.age} · {p.who}</div>
-                    </div>
-                    <span style={{ fontSize: 12, color: "var(--accent)", fontWeight: 600 }}>Start kit →</span>
+                  <button key={p.id} onClick={() => start({ preset: p.id })} disabled={busy} className="clay tilt"
+                    style={{ border: 0, cursor: "pointer", textAlign: "left", padding: 12, fontFamily: "inherit", color: "inherit", display: "flex", flexDirection: "column", gap: 10 }}>
+                    <span style={{ position: "relative", display: "block" }}>
+                      <img src={art(p.prescription.exercises[0].name, i)} alt="" style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", borderRadius: 14, display: "block" }} />
+                      <span className="chip mono" style={{ position: "absolute", top: 8, right: 8, fontSize: 10, padding: "3px 8px" }}>{p.therapy}</span>
+                    </span>
+                    <span style={{ padding: "0 4px 4px" }}>
+                      <span style={{ fontSize: 15, fontWeight: 600, display: "flex", gap: 7, alignItems: "center" }}><span style={{ color: ["#4f7cff", "#14b8c8", "#8b7cf6"][i % 3] }}><Icon name={p.id} size={16} /></span>{p.title}</span>
+                      <span className="muted" style={{ fontSize: 12, display: "block", marginTop: 2 }}>{p.prescription.patient.firstName}, {p.prescription.patient.age} · {p.who}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -326,6 +390,7 @@ export default function Home() {
               )}
             </div>
           )}
+          </div>
         </main>
       </div>
     </div>

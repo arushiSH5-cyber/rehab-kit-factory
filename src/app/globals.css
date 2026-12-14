@@ -142,6 +142,26 @@ textarea { resize: vertical; min-height: 88px; }
   .g-app { grid-template-columns: 1fr !important; }
   .g-app > aside { border-right: 0 !important; border-bottom: 1px solid var(--line); }
   .g-side { flex-direction: row !important; overflow-x: auto; max-height: none !important; }
-  .g-side > button { min-width: 200px; }
+  .g-side > button, .g-side .kitrow { min-width: 210px; }
+  .g-app > aside { position: static !important; height: auto !important; }
+  .g-side .eyebrow { display: none; }
   .g-hide { display: none; }
 }
+
+/* Interactive layer */
+.touch-ripple { position: fixed; z-index: 9998; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(20,184,200,.7); background: radial-gradient(circle, rgba(20,184,200,.18), transparent 70%); animation: tr .65s ease-out forwards; }
+@keyframes tr { from { transform: scale(.2); opacity: 1 } to { transform: scale(1.7); opacity: 0 } }
+@keyframes draw { to { stroke-dashoffset: 0 } }
+@keyframes doodle { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-10px) rotate(6deg) } }
+.tilt { position: relative; transition: transform .25s ease, box-shadow .25s ease; transform-style: preserve-3d; will-change: transform; }
+.tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.75), transparent 55%); mix-blend-mode: soft-light; }
+.tilt[data-tilting]::after { opacity: 1; }
+.tilt[data-tilting] { box-shadow: 0 0 0 1px rgba(20,184,200,.35), 0 30px 60px -28px rgba(30,60,110,.55) !important; }
+.glass-side { background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.32)); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.av { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 14px; flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px -8px rgba(30,60,110,.7); }
+.btn:disabled { opacity: .45; }
+.kitrow { transition: background .2s, transform .2s; }
+.kitrow:hover { background: rgba(255,255,255,.7) !important; transform: translateX(3px); }
