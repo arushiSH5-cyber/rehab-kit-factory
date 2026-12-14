@@ -134,3 +134,14 @@ textarea { resize: vertical; min-height: 88px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* App shell */
+.tile { transition: transform .2s, box-shadow .2s; }
+.tile:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(20,184,200,.4), 0 24px 50px -24px rgba(30,60,110,.45) !important; }
+@media (max-width: 900px) {
+  .g-app { grid-template-columns: 1fr !important; }
+  .g-app > aside { border-right: 0 !important; border-bottom: 1px solid var(--line); }
+  .g-side { flex-direction: row !important; overflow-x: auto; max-height: none !important; }
+  .g-side > button { min-width: 200px; }
+  .g-hide { display: none; }
+}

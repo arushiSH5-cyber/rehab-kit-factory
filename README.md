@@ -77,10 +77,10 @@ The safety checker is plain TypeScript. For every exercise it checks:
 ## Try it (judges)
 
 1. Open the live demo, signed out.
-2. Under **01 · Intake**, pick **Stroke: hand & arm** (sample input: Maria, 64, Spanish, `hand squeezes 3×10 daily`).
+2. On the **New kit** screen, click **Stroke: hand & arm** under *Or start from a patient* (or press **Use an example** → **Read note** → **Start the factory**) (sample input: Maria, 64, Spanish, `hand squeezes 3×10 daily`).
 3. **Expected:** in about 20 seconds every node on the canvas turns green up to **Therapist**, the status reads *Waiting for therapist*, the safety check shows all rows passing, and the Board trace lists 5 tasks.
 4. Press **Simulate a mistake** → a red retry loop appears on the canvas, the "Mistake caught, then fixed" card lists the failed rows, then the check passes again.
-5. Press **Approve & publish** → scan the QR or click **Patient page** to see the patient's phone kit in Spanish, with read-aloud.
+5. Press **Approve & publish** → open the **Patient view** tab: the phone preview switches to the live kit in Spanish, with read-aloud. Every kit stays in the sidebar; the other tabs show the edits, safety check, Board trace and activity.
 
 Any kit can be opened directly with `/?kit=<id>`.
 

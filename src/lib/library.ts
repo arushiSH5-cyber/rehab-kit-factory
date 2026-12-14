@@ -228,7 +228,7 @@ const LANG_WORDS: [RegExp, Lang][] = [
 
 export function parseLoose(text: string): Prescription {
   const name = text.match(/^\s*([A-Z][a-z]+)/)?.[1] ?? "Patient";
-  const age = Number(text.match(/\b(\d{1,3})\s*(?:y\/?o|yo|years?|,)/i)?.[1] ?? NaN);
+  const age = Number(text.match(/\b(\d{1,3})\s*(?:y\/?o|yo|years?|,)/i)?.[1] ?? text.match(/^\s*\p{L}+\s+(\d{1,3})\b/u)?.[1] ?? NaN);
   const condition = text.match(/\b(stroke|parkinson'?s|knee replacement|hip replacement|acl|rotator cuff|back pain|cerebral palsy|fall risk)\b/i)?.[1] ?? "rehabilitation";
   const lang = LANG_WORDS.find(([r]) => r.test(text))?.[1] ?? "en";
   const globalFreq = FREQ.find(([r]) => r.test(text))?.[1] ?? "daily";
