@@ -318,6 +318,7 @@ export default function Home() {
                   <div className="eyebrow">{kit.prescription.patient.condition} · {kit.languageName} · {kit.prescription.therapist.name}</div>
                   <h1 style={{ fontSize: 46, margin: "6px 0 0" }}>{kit.prescription.patient.firstName}, {kit.prescription.patient.age}</h1>
                 </div>
+                <span className="g-hide" style={{ width: 150, height: 110, marginTop: -16 }}><GlassHero height={110} /></span>
                 <span className="chip" style={{ fontSize: 14, padding: "9px 16px" }}>
                   <span className="dot" style={{ background: STATUS_COLOR[status!] ?? "var(--accent)", animation: isBusy(status) ? "glow 1.2s infinite" : undefined }} />
                   {STATUS_LABEL[status!] ?? status}

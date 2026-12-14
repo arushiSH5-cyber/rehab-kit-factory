@@ -40,8 +40,9 @@ export default function Delight() {
     addEventListener("resize", fit);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    type P = { x: number; y: number; life: number; hue: number; r: number };
+    type P = { x: number; y: number; life: number; hue: number; r: number; vx?: number; vy?: number };
     const pts: P[] = [];
+    const burst: P[] = [];
     let hue = 185;
     const move = (e: PointerEvent) => {
       if (reduce) return;
@@ -70,9 +71,10 @@ export default function Delight() {
       r.style.top = e.clientY + "px";
       document.body.appendChild(r);
       setTimeout(() => r.remove(), 650);
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        pts.push({ x: e.clientX + Math.cos(a) * 4, y: e.clientY + Math.sin(a) * 4, life: 1, hue: 190 + i * 8, r: 4 });
+      for (let i = 0; i < 22; i++) {
+        const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3;
+        const sp = 2.5 + Math.random() * 4;
+        burst.push({ x: e.clientX, y: e.clientY, life: 1, hue: 180 + Math.random() * 90, r: 2.5 + Math.random() * 3.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5 });
       }
     };
     addEventListener("pointermove", move, { passive: true });
@@ -82,21 +84,29 @@ export default function Delight() {
     const loop = () => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, innerWidth, innerHeight);
-      g.globalCompositeOperation = "lighter";
-      for (let i = pts.length - 1; i >= 0; i--) {
-        const p = pts[i];
-        p.life -= 0.035;
-        if (p.life <= 0) { pts.splice(i, 1); continue; }
-        const rad = p.r * (0.4 + p.life);
-        const grad = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 2.4);
-        grad.addColorStop(0, `hsla(${p.hue}, 90%, 62%, ${0.5 * p.life})`);
-        grad.addColorStop(1, `hsla(${p.hue}, 90%, 62%, 0)`);
-        g.fillStyle = grad;
-        g.beginPath();
-        g.arc(p.x, p.y, rad * 2.4, 0, Math.PI * 2);
-        g.fill();
+      // ribbon trail
+      for (let i = pts.length - 1; i >= 0; i--) { pts[i].life -= 0.03; if (pts[i].life <= 0) pts.splice(i, 1); }
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        g.strokeStyle = `hsla(${b.hue}, 85%, 52%, ${0.75 * b.life})`;
+        g.lineWidth = b.r * 1.6 * b.life;
+        g.shadowColor = `hsla(${b.hue}, 90%, 55%, ${0.8 * b.life})`;
+        g.shadowBlur = 14;
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
       }
-      g.globalCompositeOperation = "source-over";
+      // click bursts
+      for (let i = burst.length - 1; i >= 0; i--) {
+        const p = burst[i];
+        p.life -= 0.022; p.x += p.vx!; p.y += p.vy!; p.vy! += 0.12; p.vx! *= 0.98;
+        if (p.life <= 0) { burst.splice(i, 1); continue; }
+        g.fillStyle = `hsla(${p.hue}, 90%, 55%, ${p.life})`;
+        g.shadowColor = `hsla(${p.hue}, 90%, 60%, 1)`;
+        g.shadowBlur = 10;
+        g.beginPath(); g.arc(p.x, p.y, p.r * p.life + 0.5, 0, Math.PI * 2); g.fill();
+      }
+      g.shadowBlur = 0;
       raf = requestAnimationFrame(loop);
     };
     loop();
